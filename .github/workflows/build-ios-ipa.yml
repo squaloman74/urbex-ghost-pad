@@ -22,7 +22,8 @@ jobs:
 
       - name: Add and sync Capacitor iOS platform
         run: |
-          npx cap add ios
+          if [ ! -d "ios" ]; then npx cap add ios; fi
+          npx cap sync ios
           if [ -d "ios_src" ]; then
             mkdir -p ios/App/App/urbex_ios_src
             cp -R ios_src/* ios/App/App/urbex_ios_src/
