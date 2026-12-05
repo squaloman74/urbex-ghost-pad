@@ -18,7 +18,7 @@ jobs:
           node-version: '20'
 
       - name: Install Capacitor dependencies
-        run: npm ci
+        run: npm install
 
       - name: Add and sync Capacitor iOS platform
         run: |
