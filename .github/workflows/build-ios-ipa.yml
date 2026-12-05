@@ -36,22 +36,7 @@ jobs:
             mkdir -p "$ICONSET" /tmp/ios_icon
             sips -z 1024 1024 "www/assets/logo.png" --out /tmp/ios_icon/icon_1024.png
             cp /tmp/ios_icon/icon_1024.png "$ICONSET/AppIcon-512@2x.png"
-            cat << 'EOF' > "$ICONSET/Contents.json"
-{
-  "images": [
-    {
-      "idiom": "universal",
-      "platform": "ios",
-      "size": "1024x1024",
-      "filename": "AppIcon-512@2x.png"
-    }
-  ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  }
-}
-EOF
+            node -e 'const fs = require("fs"); const out = process.argv[1] + "/Contents.json"; const data = { images: [{ idiom: "universal", platform: "ios", size: "1024x1024", filename: "AppIcon-512@2x.png" }], info: { author: "xcode", version: 1 } }; fs.writeFileSync(out, JSON.stringify(data, null, 2));' "$ICONSET"
           fi
 
       - name: Build iOS App
