@@ -589,7 +589,7 @@ function initFirebaseAndSessionWatcher() {
           unsubSpots = null;
         }
 
-        if (session.state !== 'SIGNED_OUT' && auth-success) auth-success.textContent = '';
+        if (session.state !== 'SIGNED_OUT' && $('auth-success')) $('auth-success').textContent = '';
         if (session.state === 'SIGNED_OUT') {
           showOnlyView('view-auth');
         } else if (session.state === 'PENDING' || session.state === 'NO_PROFILE') {
