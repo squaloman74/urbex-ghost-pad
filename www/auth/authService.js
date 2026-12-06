@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore,
+  initializeFirestore,
   doc,
   setDoc,
   getDoc,
@@ -87,7 +88,13 @@ export function initClientFirebase(firebaseConfig) {
   } catch {
     authInstance = getAuth(appInstance);
   }
-  dbInstance = getFirestore(appInstance);
+  try {
+    dbInstance = initializeFirestore(appInstance, {
+      experimentalForceLongPolling: true
+    });
+  } catch {
+    dbInstance = getFirestore(appInstance);
+  }
   return { app: appInstance, auth: authInstance, db: dbInstance };
 }
 
@@ -162,7 +169,10 @@ export async function loginUrbexAccount(email, password) {
     throw new Error('Firebase non configurato: inserisci le chiavi reali in firebase.config.js.');
   }
   try {
-    const cred = await signInWithEmailAndPassword(authInstance, email.trim(), password);
+    const cred = await withTimeout(
+      signInWithEmailAndPassword(authInstance, email.trim(), password),
+      12000
+    );
     return cred.user;
   } catch (err) {
     throw new Error(formatFirebaseAuthError(err));
@@ -201,11 +211,7 @@ export function watchUrbexSession(onSessionChange, onError) {
       return;
     }
 
-    try {
-      await withTimeout(user.getIdToken(true), 6000);
-    } catch (_) {
-      // Continua comunque col listener profilo
-    }
+    user.getIdToken(true).catch(() => {});
 
     const profileRef = doc(dbInstance, 'users', user.uid);
 
@@ -267,6 +273,7 @@ export async function fetchUserProfile(uid) {
   const snap = await getDoc(doc(dbInstance, 'users', uid));
   return snap.exists() ? snap.data() : null;
 }
+
 
 
 
