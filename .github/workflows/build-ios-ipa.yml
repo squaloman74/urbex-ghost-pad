@@ -26,35 +26,39 @@ jobs:
 
       - name: Add and sync Capacitor iOS platform
         run: |
+          if [ -d "ios" ]; then
+            mkdir -p /tmp/ios_backup
+            cp -R ios/* /tmp/ios_backup/ 2>/dev/null || true
+          fi
           if [ ! -d "ios/App" ]; then
-            if [ -d "ios" ]; then
-              mkdir -p /tmp/ios_backup
-              cp -R ios/* /tmp/ios_backup/ 2>/dev/null || true
-              rm -rf ios
-            fi
+            rm -rf ios
             npx cap add ios
-            if [ -d "/tmp/ios_backup/www" ]; then
-              rm -rf ios/App/App/public
-              mkdir -p ios/App/App/public
-              cp -R /tmp/ios_backup/www/* ios/App/App/public/
-            fi
-            if [ -d "/tmp/ios_backup/ios_src" ]; then
-              mkdir -p ios/App/App/urbex_ios_src
-              cp -R /tmp/ios_backup/ios_src/* ios/App/App/urbex_ios_src/
-            fi
-          elif [ -d "ios/ios_src" ]; then
-            mkdir -p ios/App/App/urbex_ios_src
-            cp -R ios/ios_src/* ios/App/App/urbex_ios_src/
           fi
           npx cap sync ios
+          if [ -d "/tmp/ios_backup/www" ]; then
+            rm -rf ios/App/App/public
+            mkdir -p ios/App/App/public
+            cp -R /tmp/ios_backup/www/* ios/App/App/public/
+          elif [ -d "www" ]; then
+            rm -rf ios/App/App/public
+            mkdir -p ios/App/App/public
+            cp -R www/* ios/App/App/public/
+          fi
+          if [ -d "/tmp/ios_backup/ios_src" ]; then
+            mkdir -p ios/App/App/urbex_ios_src
+            cp -R /tmp/ios_backup/ios_src/* ios/App/App/urbex_ios_src/
+          elif [ -d "ios_src" ]; then
+            mkdir -p ios/App/App/urbex_ios_src
+            cp -R ios_src/* ios/App/App/urbex_ios_src/
+          fi
 
       - name: Generate iOS AppIcon from logo.png
         run: |
           LOGO=""
-          if [ -f "ios/www/assets/logo.png" ]; then
-            LOGO="ios/www/assets/logo.png"
-          elif [ -f "www/assets/logo.png" ]; then
+          if [ -f "www/assets/logo.png" ]; then
             LOGO="www/assets/logo.png"
+          elif [ -f "ios/www/assets/logo.png" ]; then
+            LOGO="ios/www/assets/logo.png"
           fi
           if [ -n "$LOGO" ]; then
             ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
