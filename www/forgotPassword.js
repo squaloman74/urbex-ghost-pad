@@ -65,7 +65,7 @@
   }
 
   function attachForgotButton(passwordInput) {
-    if (!passwordInput || passwordInput.id === "vault-pin" || passwordInput.dataset.forgotAttached === "1") return;
+    if (!passwordInput || passwordInput.id === "vault-pin" || passwordInput.id === "vault-pin-confirm" || passwordInput.id === "reg-pass" || passwordInput.dataset.forgotAttached === "1") return;
     passwordInput.dataset.forgotAttached = "1";
 
     const anchor = passwordInput.closest(".field") || passwordInput.parentElement || passwordInput;

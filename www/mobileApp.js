@@ -75,6 +75,15 @@ function resetAutoLock() {
   }, 45000);
 }
 
+function updateVaultSetupUI() {
+  const isFirstSetup = !localStorage.getItem(STORAGE_KEY);
+  $('vault-pin-confirm-wrap')?.classList.toggle('hidden', !isFirstSetup);
+  const unlockBtn = $('btn-unlock-vault');
+  if (unlockBtn) {
+    unlockBtn.textContent = isFirstSetup ? 'Registra PIN' : 'Accedi';
+  }
+}
+
 function lockVaultNow() {
   currentVaultPin = null;
   decryptedPlaces = [];
@@ -85,6 +94,7 @@ function lockVaultNow() {
   $('vault-unlocked-area')?.classList.add('hidden');
   $('vault-lock-box')?.classList.remove('hidden');
   $('gmaps-embed')?.classList.add('hidden');
+  updateVaultSetupUI();
 }
 
 function updateVerifiedBadgePreview() {
@@ -419,7 +429,14 @@ function bindUIListeners() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
+        const confirmPin = $('vault-pin-confirm')?.value || '';
+        if (pin !== confirmPin) {
+          $('vault-error').textContent = 'I due PIN non coincidono. Riprova.';
+          return;
+        }
         decryptedPlaces = [];
+        const encryptedInit = await encryptVaultPayload({ places: [] }, pin);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(encryptedInit));
       } else {
         const dec = await decryptVaultPayload(JSON.parse(raw), pin);
         decryptedPlaces = dec.places || [];
@@ -428,10 +445,16 @@ function bindUIListeners() {
       vaultLockoutUntil = 0;
       currentVaultPin = pin;
       $('vault-pin').value = '';
+      if ($('vault-pin-confirm')) $('vault-pin-confirm').value = '';
       $('vault-lock-box').classList.add('hidden');
       $('vault-unlocked-area').classList.remove('hidden');
+      updateVaultSetupUI();
       resetAutoLock();
       renderPlaces();
+      initPinMapIfNeeded();
+      if (pinMapInstance) {
+        setTimeout(() => pinMapInstance.invalidateSize(), 60);
+      }
     } catch (_) {
       vaultFailedAttempts += 1;
       if (vaultFailedAttempts >= 5) {
@@ -546,7 +569,7 @@ function bindUIListeners() {
       btn.classList.add('active');
       const tab = btn.dataset.tab;
       if (tab === 'pad') showOnlyView('view-pad');
-      else if (tab === 'map') { showOnlyView('view-map'); if (currentVaultPin) initPinMapIfNeeded(); }
+      else if (tab === 'map') { showOnlyView('view-map'); updateVaultSetupUI(); if (currentVaultPin) initPinMapIfNeeded(); }
       else if (tab === 'profile') showOnlyView('view-profile');
     });
   });
@@ -565,10 +588,7 @@ function initFirebaseAndSessionWatcher() {
   }
 
   try {
-    const fbInstances = initClientFirebase(getActiveFirebaseConfig());
-    window.__URBEX_FIREBASE_AUTH__ = {
-      sendResetEmail: (email) => sendPasswordResetEmail(fbInstances.auth, email)
-    };
+    initClientFirebase(getActiveFirebaseConfig());
   } catch (err) {
     console.warn('Init Firebase:', err);
     if (warningEl) {

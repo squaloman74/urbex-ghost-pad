@@ -314,11 +314,13 @@
           Punti cifrati localmente con PIN/password mappa. Auto-lock attivo dopo 45 secondi di inattività.
         </p>
         <div class="field"><label for="vault-pin">PIN / Password Archivio</label><input type="password" id="vault-pin" minlength="6" placeholder="Password o PIN mappa (min. 6 caratteri)" /></div>
+        <div class="field hidden" id="vault-pin-confirm-wrap"><label for="vault-pin-confirm">Conferma PIN / Password Archivio</label><input type="password" id="vault-pin-confirm" minlength="6" placeholder="Ripeti PIN o password (primo setup)" /></div>
         <div class="row">
           <button class="btn btn-sm" type="button" id="btn-unlock-vault">Sblocca Mappa</button>
           <button class="btn btn-sm btn-danger" type="button" id="btn-wipe-vault">Distruggi Archivio</button>
         </div>
         <div id="vault-error" class="err"></div>
+        <p class="muted" style="margin-top:8px;font-size:12px;">PIN dimenticato? I dati cifrati con AES-GCM non sono recuperabili senza PIN: usa "Distruggi Archivio" per azzerare e impostare un nuovo PIN.</p>
       </div>
 
       <div id="vault-unlocked-area" class="hidden">
