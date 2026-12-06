@@ -21,14 +21,16 @@ import {
 } from './crypto/vaultCrypto.js';
 
 const STORAGE_KEY = 'urbex_ghost_vault_v1';
-const cfg = window.URBEX_FIREBASE_CONFIG || {
-  apiKey: 'INSERISCI_API_KEY',
-  authDomain: 'urbexghostpad.firebaseapp.com',
-  projectId: 'urbexghostpad',
-  storageBucket: 'urbexghostpad.firebasestorage.app',
-  messagingSenderId: 'INSERISCI_SENDER_ID',
-  appId: 'INSERISCI_APP_ID'
-};
+function getActiveFirebaseConfig() {
+  return window.URBEX_FIREBASE_CONFIG || {
+    apiKey: 'INSERISCI_API_KEY',
+    authDomain: 'urbexghostpad.firebaseapp.com',
+    projectId: 'urbexghostpad',
+    storageBucket: 'urbexghostpad.firebasestorage.app',
+    messagingSenderId: 'INSERISCI_SENDER_ID',
+    appId: 'INSERISCI_APP_ID'
+  };
+}
 
 let currentSession = { state: 'SIGNED_OUT', user: null, profile: null };
 let unsubSpots = null;
@@ -254,7 +256,7 @@ function bindUIListeners() {
     $('auth-error').textContent = '';
     $('auth-success').textContent = '';
     if (!isClientFirebaseReady()) {
-      const missing = getMissingFirebaseConfigKeys(cfg);
+      const missing = getMissingFirebaseConfigKeys(getActiveFirebaseConfig());
       $('auth-error').textContent = `Firebase non configurato (mancano in firebase.config.js: ${missing.join(', ')}).`;
       return;
     }
@@ -276,7 +278,7 @@ function bindUIListeners() {
     $('auth-error').textContent = '';
     $('auth-success').textContent = '';
     if (!isClientFirebaseReady()) {
-      const missing = getMissingFirebaseConfigKeys(cfg);
+      const missing = getMissingFirebaseConfigKeys(getActiveFirebaseConfig());
       $('auth-error').textContent = `Firebase non configurato (mancano in firebase.config.js: ${missing.join(', ')}).`;
       return;
     }
@@ -552,7 +554,7 @@ function bindUIListeners() {
 
 function initFirebaseAndSessionWatcher() {
   const warningEl = $('auth-config-warning');
-  const missingKeys = getMissingFirebaseConfigKeys(cfg);
+  const missingKeys = getMissingFirebaseConfigKeys(getActiveFirebaseConfig());
 
   if (missingKeys.length > 0) {
     if (warningEl) {
@@ -563,7 +565,7 @@ function initFirebaseAndSessionWatcher() {
   }
 
   try {
-    const fbInstances = initClientFirebase(cfg);
+    const fbInstances = initClientFirebase(getActiveFirebaseConfig());
     window.__URBEX_FIREBASE_AUTH__ = {
       sendResetEmail: (email) => sendPasswordResetEmail(fbInstances.auth, email)
     };
@@ -643,6 +645,7 @@ if (document.readyState === 'loading') {
 } else {
   bootstrap();
 }
+
 
 
 
