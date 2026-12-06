@@ -201,11 +201,7 @@ export function watchUrbexSession(onSessionChange, onError) {
       return;
     }
 
-    try {
-      await withTimeout(user.getIdToken(true), 6000);
-    } catch (_) {
-      // Continua comunque col listener profilo
-    }
+    user.getIdToken(true).catch(() => {});
 
     const profileRef = doc(dbInstance, 'users', user.uid);
 
@@ -267,6 +263,7 @@ export async function fetchUserProfile(uid) {
   const snap = await getDoc(doc(dbInstance, 'users', uid));
   return snap.exists() ? snap.data() : null;
 }
+
 
 
 
