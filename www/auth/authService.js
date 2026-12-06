@@ -4,6 +4,8 @@ import {
   getAuth,
   initializeAuth,
   browserLocalPersistence,
+  inMemoryPersistence,
+  sendPasswordResetEmail,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
@@ -83,10 +85,15 @@ export function initClientFirebase(firebaseConfig) {
   }
   try {
     authInstance = initializeAuth(appInstance, {
-      persistence: browserLocalPersistence
+      persistence: [browserLocalPersistence, inMemoryPersistence]
     });
   } catch {
     authInstance = getAuth(appInstance);
+  }
+  if (typeof window !== 'undefined') {
+    window.__URBEX_FIREBASE_AUTH__ = {
+      sendResetEmail: (email) => sendPasswordResetEmail(authInstance, email)
+    };
   }
   try {
     dbInstance = initializeFirestore(appInstance, {
