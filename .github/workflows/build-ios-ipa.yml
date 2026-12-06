@@ -55,17 +55,22 @@ jobs:
       - name: Generate iOS AppIcon from logo.png
         run: |
           LOGO=""
-          if [ -f "www/assets/logo.png" ]; then
-            LOGO="www/assets/logo.png"
-          elif [ -f "ios/www/assets/logo.png" ]; then
-            LOGO="ios/www/assets/logo.png"
-          fi
+          for p in \
+            "www/assets/urbex-ghost-pad-app-icon-1024-stacked.png" \
+            "ios/www/assets/urbex-ghost-pad-app-icon-1024-stacked.png" \
+            "shared/ui/assets/urbex-ghost-pad-app-icon-1024-stacked.png" \
+            "public_hosting/assets/urbex-ghost-pad-app-icon-1024-stacked.png"
+          do
+            if [ -f "$p" ]; then
+              LOGO="$p"
+              break
+            fi
+          done
           if [ -n "$LOGO" ]; then
             ICONSET="ios/App/App/Assets.xcassets/AppIcon.appiconset"
             rm -rf "$ICONSET"/*
             mkdir -p "$ICONSET" /tmp/ios_icon
-            sips -c 1024 1024 "$LOGO" --out /tmp/ios_icon/icon_1024.png >/dev/null 2>&1
-            sips -z 1024 1024 /tmp/ios_icon/icon_1024.png --out /tmp/ios_icon/icon_1024.png >/dev/null 2>&1
+            sips -z 1024 1024 "$LOGO" --out /tmp/ios_icon/icon_1024.png >/dev/null 2>&1
             cp /tmp/ios_icon/icon_1024.png "$ICONSET/AppIcon-1024.png"
             sips -z 180 180 /tmp/ios_icon/icon_1024.png --out "$ICONSET/AppIcon-60@3x.png" >/dev/null 2>&1
             sips -z 120 120 /tmp/ios_icon/icon_1024.png --out "$ICONSET/AppIcon-60@2x.png" >/dev/null 2>&1
@@ -108,4 +113,5 @@ jobs:
         with:
           name: UrbexGhostPad-ipa
           path: UrbexGhostPad.ipa
+
 
